@@ -1,0 +1,45 @@
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: smoke
+      POSTGRES_PASSWORD: smoke
+      POSTGRES_DB: smoke_tests
+    ports:
+      - "5432:5432"
+    volumes:
+      - smoke_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smoke -d smoke_tests"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    environment:
+      DATABASE_URL: postgresql+psycopg://smoke:smoke@postgres:5432/smoke_tests
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.tests
+    profiles:
+      - test
+    environment:
+      DATABASE_URL: postgresql+psycopg://smoke:smoke@postgres:5432/smoke_tests
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  smoke_pgdata:

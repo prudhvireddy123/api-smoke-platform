@@ -1,0 +1,9 @@
+environments:
+  demo:
+    base_url: https://httpbin.org
+  dev:
+    base_url: https://api-dev.example.com
+  stage:
+    base_url: https://api-stage.example.com
+  prod:
+    base_url: https://api.example.com

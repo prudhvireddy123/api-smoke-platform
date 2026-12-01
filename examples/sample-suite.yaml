@@ -1,0 +1,34 @@
+suite:
+  name: httpbin-smoke
+  description: Example GET and POST checks using httpbin
+  timeout_seconds: 15
+  max_concurrency: 5
+
+tests:
+  - name: get-health
+    method: GET
+    endpoint: /get
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: response_time
+        operator: less_than
+        expected: 3000
+      - type: json_path
+        path: "$.url"
+        operator: contains
+        expected: "httpbin.org"
+
+  - name: post-payload
+    method: POST
+    endpoint: /post
+    payload:
+      service: smoke-framework
+      healthy: true
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: json_path
+        path: "$.json.service"
+        operator: equals
+        expected: smoke-framework
